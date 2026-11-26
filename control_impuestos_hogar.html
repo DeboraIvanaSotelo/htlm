@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Impuestos y Servicios del Hogar</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #1e40af;
+      --primary-hover: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-left: 6px solid var(--primary);
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      color: var(--text);
+    }
+
+    header p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Botones */
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s, border-color 0.15s, transform 0.05s;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #166534;
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-bg);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    /* Tarjetas de resumen */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-light);
+    }
+
+    .summary-card .label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .summary-card .value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 6px;
+      color: var(--text);
+    }
+
+    .summary-card .sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .summary-card.pending .value { color: var(--warning); }
+    .summary-card.paid .value { color: var(--success); }
+    .summary-card.alert .value { color: var(--danger); }
+
+    /* Secciones */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-light);
+      margin-bottom: 20px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .section-header h2 {
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+
+    /* Formularios */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.93rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14);
+    }
+
+    .range-inputs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .range-inputs input {
+      width: 100%;
+    }
+
+    .range-inputs span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .message-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .message-box.error {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .message-box.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    /* Filtros y pestañas */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .filters-bar select,
+    .filters-bar input {
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+
+    /* Lista de servicios */
+    .service-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .service-item {
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 15px 16px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .service-item.is-paid {
+      background: #f7fdf9;
+      border-color: #bbf7d0;
+    }
+
+    .service-item.has-alert {
+      border-left: 5px solid var(--danger);
+    }
+
+    .service-main {
+      flex: 1 1 280px;
+    }
+
+    .service-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .service-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .badge-channel {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-pending {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .badge-paid {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-alert {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .service-meta {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .copy-account {
+      background: #e2e8f0;
+      color: var(--text);
+      border: none;
+      border-radius: 5px;
+      padding: 1px 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-account:hover {
+      background: #cbd5e1;
+    }
+
+    .service-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .service-amount {
+      text-align: right;
+      min-width: 120px;
+    }
+
+    .service-amount .amount-val {
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    .service-amount .amount-prev {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .service-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Tabla de historial */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .modal p.modal-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .modal .form-group {
+      margin-bottom: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .service-amount {
+        text-align: left;
+      }
+      header {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Control de Impuestos y Servicios</h1>
+        <p>Organizá tus vencimientos por canal de pago y detectá aumentos mayores al <strong id="headerThreshold">10%</strong>.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-secondary" id="btnNewCycle" title="Pasa todos los servicios a Pendiente para iniciar un nuevo mes manteniendo los datos">Nuevo mes</button>
+        <button type="button" class="btn-secondary" id="btnExport">Exportar copia</button>
+        <button type="button" class="btn-secondary" id="btnImport">Importar copia</button>
+        <input type="file" id="importFileInput" accept=".json" class="hidden" />
+      </div>
+    </header>
+
+    <!-- Resumen -->
+    <section class="summary-grid" aria-label="Resumen mensual">
+      <div class="summary-card pending">
+        <div class="label">Total Pendiente</div>
+        <div class="value" id="sumPending">$ 0,00</div>
+        <div class="sub" id="countPending">0 servicios por pagar</div>
+      </div>
+      <div class="summary-card paid">
+        <div class="label">Total Pagado (Ciclo actual)</div>
+        <div class="value" id="sumPaid">$ 0,00</div>
+        <div class="sub" id="countPaid">0 servicios abonados</div>
+      </div>
+      <div class="summary-card alert">
+        <div class="label">Alertas de Aumento (&ge; <span id="cardThreshold">10%</span>)</div>
+        <div class="value" id="countAlerts">0</div>
+        <div class="sub">Respecto al pago anterior</div>
+      </div>
+    </section>
+
+    <!-- Formulario para agregar o editar servicio -->
+    <section class="card">
+      <div class="section-header">
+        <h2 id="formTitle">Agregar impuesto o servicio habitual</h2>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label for="thresholdInput" style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">Alerta aumento (%):</label>
+          <input type="number" id="thresholdInput" min="1" max="500" step="1" value="10" style="width:72px; padding:5px 8px; border:1px solid var(--border); border-radius:6px; font-size:0.88rem;" />
+        </div>
+      </div>
+
+      <form id="serviceForm" novalidate>
+        <input type="hidden" id="editId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="serviceName">Servicio o impuesto *</label>
+            <input type="text" id="serviceName" placeholder="Ej.: Luz, Gas, ABL, ARCA" required />
+          </div>
+
+          <div class="form-group">
+            <label for="serviceAccount">N° de cuenta / usuario</label>
+            <input type="text" id="serviceAccount" placeholder="Ej.: 00123456-7 / usuario" />
+          </div>
+
+          <div class="form-group">
+            <label for="serviceChannel">Canal de pago *</label>
+            <select id="serviceChannel" required>
+              <option value="Banco">Banco</option>
+              <option value="ARCA / AFIP">ARCA / AFIP</option>
+              <option value="Empresa chica">Empresa chica</option>
+              <option value="Presencial">Presencial</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Rango de vencimiento (días del mes) *</label>
+            <div class="range-inputs">
+              <input type="number" id="dueFrom" min="1" max="31" placeholder="Desde (ej. 1)" required />
+              <span>a</span>
+              <input type="number" id="dueTo" min="1" max="31" placeholder="Hasta (ej. 10)" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="serviceAmount">Monto estimado / actual ($) *</label>
+            <input type="number" id="serviceAmount" min="0" step="0.01" placeholder="Ej.: 25000" required />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="submitBtn">Guardar servicio</button>
+            <button type="button" class="btn-secondary hidden" id="cancelEditBtn">Cancelar</button>
+          </div>
+        </div>
+        <div id="formMessage" class="message-box" role="alert"></div>
+      </form>
+    </section>
+
+    <!-- Navegación entre Lista del Mes e Historial -->
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabCurrent" role="tab" aria-selected="true">Mis Servicios del Mes</button>
+      <button type="button" class="tab-btn" id="tabHistory" role="tab" aria-selected="false">Historial de Pagos y Aumentos</button>
+    </div>
+
+    <!-- Vista 1: Servicios actuales -->
+    <section class="card" id="viewCurrent">
+      <div class="section-header">
+        <h2>Servicios e Impuestos Cargados</h2>
+        <div class="filters-bar" style="margin-bottom:0;">
+          <select id="filterStatus" aria-label="Filtrar por estado">
+            <option value="all">Todos los estados</option>
+            <option value="pending">Solo Pendientes</option>
+            <option value="paid">Solo Pagados</option>
+            <option value="alert">Con aumento &ge; umbral</option>
+          </select>
+          <select id="filterChannel" aria-label="Filtrar por canal de pago">
+            <option value="all">Todos los canales</option>
+            <option value="Banco">Banco</option>
+            <option value="ARCA / AFIP">ARCA / AFIP</option>
+            <option value="Empresa chica">Empresa chica</option>
+            <option value="Presencial">Presencial</option>
+          </select>
+          <input type="text" id="searchInput" placeholder="Buscar por nombre o cuenta..." aria-label="Buscar servicio" />
+        </div>
+      </div>
+
+      <div id="serviceList" class="service-list"></div>
+    </section>
+
+    <!-- Vista 2: Historial -->
+    <section class="card hidden" id="viewHistory">
+      <div class="section-header">
+        <h2>Historial de Pagos Registrados</h2>
+        <div class="filters-bar" style="margin-bottom:0;">
+          <select id="historyFilterService" aria-label="Filtrar historial por servicio">
+            <option value="all">Todos los servicios</option>
+          </select>
+          <select id="historyFilterAlert" aria-label="Filtrar historial por aumento">
+            <option value="all">Todos los pagos</option>
+            <option value="alert">Solo aumentos &ge; umbral</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha de pago</th>
+              <th>Servicio</th>
+              <th>N° Cuenta / Usuario</th>
+              <th>Canal</th>
+              <th>Pago anterior</th>
+              <th>Monto pagado</th>
+              <th>Variación</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal para registrar pago y modificar importe -->
+  <div class="modal-backdrop" id="payModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="modal">
+      <h3 id="payModalTitle">Registrar pago</h3>
+      <p class="modal-sub" id="payModalSubtitle">Confirmá o modificá el importe abonado.</p>
+      <form id="payForm" novalidate>
+        <input type="hidden" id="payServiceId" />
+        <div class="form-group">
+          <label for="payAmount">Importe real pagado ($) *</label>
+          <input type="number" id="payAmount" min="0.01" step="0.01" required />
+        </div>
+        <div class="form-group">
+          <label for="payDate">Fecha de pago *</label>
+          <input type="date" id="payDate" required />
+        </div>
+        <div id="payPreviewNote" style="font-size:0.86rem; padding:8px 10px; border-radius:6px; background:var(--surface-alt); color:var(--text-muted);"></div>
+        <div id="payModalError" class="message-box"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="closePayModalBtn">Cancelar</button>
+          <button type="submit" class="btn-success">Confirmar pago</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "hogar_impuestos_servicios_v1";
+
+      let state = {
+        threshold: 10,
+        services: [],
+        history: []
+      };
+
+      // Cargar datos guardados
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.services) && Array.isArray(parsed.history)) {
+              state = {
+                threshold: Number(parsed.threshold) > 0 ? Number(parsed.threshold) : 10,
+                services: parsed.services,
+                history: parsed.history
+              };
+            }
+          }
+        } catch (e) {
+          console.error("Error al leer localStorage:", e);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showMessage("No se pudieron guardar los cambios en el navegador.", "error");
+        }
+      }
+
+      // Formateadores
+      function formatMoney(num) {
+        const val = Number(num) || 0;
+        return val.toLocaleString("es-AR", {
+          style: "currency",
+          currency: "ARS",
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatDateAR(isoDate) {
+        if (!isoDate) return "-";
+        const parts = isoDate.split("-");
+        if (parts.length !== 3) return isoDate;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function generateId() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      // Obtener último pago previo en el historial para un servicio
+      function getPreviousPaymentForService(serviceId, excludeHistoryId = null) {
+        const entries = state.history
+          .filter(h => h.serviceId === serviceId && h.id !== excludeHistoryId)
+          .sort((a, b) => {
+            if (a.date !== b.date) return b.date.localeCompare(a.date);
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+        return entries.length > 0 ? entries[0] : null;
+      }
+
+      // Calcular variación porcentual
+      function calcVariation(currentAmount, prevAmount) {
+        if (prevAmount === null || prevAmount === undefined || prevAmount <= 0) {
+          return null;
+        }
+        return ((currentAmount - prevAmount) / prevAmount) * 100;
+      }
+
+      // Referencias DOM
+      const serviceForm = document.getElementById("serviceForm");
+      const formTitle = document.getElementById("formTitle");
+      const editIdInput = document.getElementById("editId");
+      const serviceNameInput = document.getElementById("serviceName");
+      const serviceAccountInput = document.getElementById("serviceAccount");
+      const serviceChannelInput = document.getElementById("serviceChannel");
+      const dueFromInput = document.getElementById("dueFrom");
+      const dueToInput = document.getElementById("dueTo");
+      const serviceAmountInput = document.getElementById("serviceAmount");
+      const submitBtn = document.getElementById("submitBtn");
+      const cancelEditBtn = document.getElementById("cancelEditBtn");
+      const formMessage = document.getElementById("formMessage");
+      const thresholdInput = document.getElementById("thresholdInput");
+
+      const filterStatus = document.getElementById("filterStatus");
+      const filterChannel = document.getElementById("filterChannel");
+      const searchInput = document.getElementById("searchInput");
+      const serviceListEl = document.getElementById("serviceList");
+
+      const tabCurrent = document.getElementById("tabCurrent");
+      const tabHistory = document.getElementById("tabHistory");
+      const viewCurrent = document.getElementById("viewCurrent");
+      const viewHistory = document.getElementById("viewHistory");
+
+      const historyFilterService = document.getElementById("historyFilterService");
+      const historyFilterAlert = document.getElementById("historyFilterAlert");
+      const historyTableBody = document.getElementById("historyTableBody");
+
+      // Modal pago
+      const payModalBackdrop = document.getElementById("payModalBackdrop");
+      const payForm = document.getElementById("payForm");
+      const payServiceId = document.getElementById("payServiceId");
+      const payModalTitle = document.getElementById("payModalTitle");
+      const payModalSubtitle = document.getElementById("payModalSubtitle");
+      const payAmountInput = document.getElementById("payAmount");
+      const payDateInput = document.getElementById("payDate");
+      const payPreviewNote = document.getElementById("payPreviewNote");
+      const payModalError = document.getElementById("payModalError");
+      const closePayModalBtn = document.getElementById("closePayModalBtn");
+
+      function showMessage(text, type) {
+        formMessage.textContent = text;
+        formMessage.className = "message-box " + type;
+        if (type === "success") {
+          setTimeout(() => {
+            formMessage.className = "message-box";
+            formMessage.textContent = "";
+          }, 3500);
+        }
+      }
+
+      function clearMessage() {
+        formMessage.className = "message-box";
+        formMessage.textContent = "";
+      }
+
+      // Actualizar umbral
+      thresholdInput.addEventListener("change", () => {
+        const val = Number(thresholdInput.value);
+        if (isNaN(val) || val <= 0 || val > 500) {
+          thresholdInput.value = state.threshold;
+          showMessage("Ingresá un porcentaje válido entre 1 y 500.", "error");
+          return;
+        }
+        state.threshold = val;
+        saveState();
+        renderAll();
+      });
+
+      // Alta / Edición de servicio
+      serviceForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearMessage();
+
+        const name = serviceNameInput.value.trim();
+        const account = serviceAccountInput.value.trim();
+        const channel = serviceChannelInput.value;
+        const dueFrom = parseInt(dueFromInput.value, 10);
+        const dueTo = parseInt(dueToInput.value, 10);
+        const amount = parseFloat(serviceAmountInput.value);
+
+        if (!name) {
+          showMessage("Ingresá el nombre del servicio o impuesto.", "error");
+          serviceNameInput.focus();
+          return;
+        }
+        if (isNaN(dueFrom) || dueFrom < 1 || dueFrom > 31) {
+          showMessage("El día 'Desde' del vencimiento debe estar entre 1 y 31.", "error");
+          dueFromInput.focus();
+          return;
+        }
+        if (isNaN(dueTo) || dueTo < 1 || dueTo > 31) {
+          showMessage("El día 'Hasta' del vencimiento debe estar entre 1 y 31.", "error");
+          dueToInput.focus();
+          return;
+        }
+        if (dueFrom > dueTo) {
+          showMessage("El día 'Desde' no puede ser mayor que el día 'Hasta'.", "error");
+          dueFromInput.focus();
+          return;
+        }
+        if (isNaN(amount) || amount < 0) {
+          showMessage("Ingresá un monto válido (0 o mayor).", "error");
+          serviceAmountInput.focus();
+          return;
+        }
+
+        const editingId = editIdInput.value;
+
+        if (editingId) {
+          const idx = state.services.findIndex(s => s.id === editingId);
+          if (idx !== -1) {
+            state.services[idx] = {
+              ...state.services[idx],
+              name,
+              account,
+              channel,
+              dueFrom,
+              dueTo,
+              amount
+            };
+            showMessage("Servicio actualizado correctamente.", "success");
+          }
+          resetForm();
+        } else {
+          state.services.push({
+            id: generateId(),
+            name,
+            account,
+            channel,
+            dueFrom,
+            dueTo,
+            amount,
+            status: "pending",
+            paidDate: null,
+            lastHistoryId: null
+          });
+          serviceForm.reset();
+          serviceChannelInput.value = "Banco";
+          showMessage("Servicio guardado en tu lista.", "success");
+        }
+
+        saveState();
+        renderAll();
+      });
+
+      function resetForm() {
+        editIdInput.value = "";
+        serviceForm.reset();
+        serviceChannelInput.value = "Banco";
+        formTitle.textContent = "Agregar impuesto o servicio habitual";
+        submitBtn.textContent = "Guardar servicio";
+        cancelEditBtn.classList.add("hidden");
+        clearMessage();
+      }
+
+      cancelEditBtn.addEventListener("click", resetForm);
+
+      function startEditService(id) {
+        const svc = state.services.find(s => s.id === id);
+        if (!svc) return;
+        clearMessage();
+        editIdInput.value = svc.id;
+        serviceNameInput.value = svc.name;
+        serviceAccountInput.value = svc.account || "";
+        serviceChannelInput.value = svc.channel;
+        dueFromInput.value = svc.dueFrom;
+        dueToInput.value = svc.dueTo;
+        serviceAmountInput.value = svc.amount;
+
+        formTitle.textContent = `Editando: ${svc.name}`;
+        submitBtn.textContent = "Actualizar servicio";
+        cancelEditBtn.classList.remove("hidden");
+        serviceNameInput.focus();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function deleteService(id) {
+        const svc = state.services.find(s => s.id === id);
+        if (!svc) return;
+        if (!confirm(`¿Seguro que querés eliminar "${svc.name}" de tu lista habitual? (Su historial ya registrado se conservará).`)) {
+          return;
+        }
+        state.services = state.services.filter(s => s.id !== id);
+        if (editIdInput.value === id) resetForm();
+        saveState();
+        renderAll();
+      }
+
+      // Modal de pago
+      function openPayModal(serviceId) {
+        const svc = state.services.find(s => s.id === serviceId);
+        if (!svc) return;
+
+        payServiceId.value = svc.id;
+        payModalTitle.textContent = `Pagar: ${svc.name}`;
+        payModalSubtitle.textContent = `Canal: ${svc.channel}${svc.account ? " • Cuenta/Usuario: " + svc.account : ""}`;
+        payAmountInput.value = svc.amount > 0 ? svc.amount : "";
+        payDateInput.value = todayISO();
+        payModalError.className = "message-box";
+        payModalError.textContent = "";
+
+        updatePayPreview();
+        payModalBackdrop.classList.add("open");
+        payAmountInput.focus();
+      }
+
+      function closePayModal() {
+        payModalBackdrop.classList.remove("open");
+      }
+
+      closePayModalBtn.addEventListener("click", closePayModal);
+      payModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === payModalBackdrop) closePayModal();
+      });
+
+      function updatePayPreview() {
+        const svcId = payServiceId.value;
+        const val = parseFloat(payAmountInput.value);
+        const prev = getPreviousPaymentForService(svcId);
+
+        if (!prev) {
+          payPreviewNote.textContent = "Primer pago registrado para este servicio (servirá de base para futuras comparaciones).";
+          payPreviewNote.style.color = "var(--text-muted)";
+          return;
+        }
+
+        if (isNaN(val) || val <= 0) {
+          payPreviewNote.textContent = `Último pago registrado: ${formatMoney(prev.amount)} (${formatDateAR(prev.date)}).`;
+          payPreviewNote.style.color = "var(--text-muted)";
+          return;
+        }
+
+        const pct = calcVariation(val, prev.amount);
+        const sign = pct >= 0 ? "+" : "";
+        const pctStr = `${sign}${pct.toFixed(1).replace(".", ",")}%`;
+
+        if (pct >= state.threshold) {
+          payPreviewNote.innerHTML = `<strong>Alerta de aumento (${pctStr}):</strong> Subió respecto al pago anterior de ${formatMoney(prev.amount)} (${formatDateAR(prev.date)}).`;
+          payPreviewNote.style.color = "var(--danger)";
+        } else {
+          payPreviewNote.textContent = `Variación vs. pago anterior (${formatMoney(prev.amount)}): ${pctStr}. Dentro del límite del ${state.threshold}%.`;
+          payPreviewNote.style.color = "var(--success)";
+        }
+      }
+
+      payAmountInput.addEventListener("input", updatePayPreview);
+
+      payForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const svcId = payServiceId.value;
+        const svc = state.services.find(s => s.id === svcId);
+        if (!svc) return;
+
+        const paidAmount = parseFloat(payAmountInput.value);
+        const paidDate = payDateInput.value;
+
+        if (isNaN(paidAmount) || paidAmount <= 0) {
+          payModalError.textContent = "Ingresá un importe pagado mayor a $0.";
+          payModalError.className = "message-box error";
+          payAmountInput.focus();
+          return;
+        }
+        if (!paidDate) {
+          payModalError.textContent = "Seleccioná la fecha en la que realizaste el pago.";
+          payModalError.className = "message-box error";
+          payDateInput.focus();
+          return;
+        }
+
+        const prev = getPreviousPaymentForService(svc.id);
+        const prevAmount = prev ? prev.amount : null;
+        const variationPct = calcVariation(paidAmount, prevAmount);
+
+        const historyEntry = {
+          id: generateId(),
+          serviceId: svc.id,
+          serviceName: svc.name,
+          account: svc.account || "",
+          channel: svc.channel,
+          amount: paidAmount,
+          prevAmount: prevAmount,
+          variationPct: variationPct,
+          date: paidDate,
+          createdAt: Date.now()
+        };
+
+        state.history.unshift(historyEntry);
+
+        svc.amount = paidAmount;
+        svc.status = "paid";
+        svc.paidDate = paidDate;
+        svc.lastHistoryId = historyEntry.id;
+
+        saveState();
+        closePayModal();
+        renderAll();
+      });
+
+      // Deshacer pago del ciclo actual
+      function undoPaidStatus(serviceId) {
+        const svc = state.services.find(s => s.id === serviceId);
+        if (!svc || svc.status !== "paid") return;
+
+        if (!confirm(`¿Volver "${svc.name}" a estado Pendiente? (También quitará este último registro del historial).`)) {
+          return;
+        }
+
+        if (svc.lastHistoryId) {
+          state.history = state.history.filter(h => h.id !== svc.lastHistoryId);
+        }
+        svc.status = "pending";
+        svc.paidDate = null;
+        svc.lastHistoryId = null;
+
+        saveState();
+        renderAll();
+      }
+
+      // Nuevo ciclo mensual
+      document.getElementById("btnNewCycle").addEventListener("click", () => {
+        if (state.services.length === 0) {
+          alert("Todavía no tenés servicios cargados.");
+          return;
+        }
+        if (!confirm("¿Iniciar un nuevo mes? Todos tus servicios volverán a estado 'Pendiente' manteniendo sus nombres, canales, cuentas y montos de referencia, y tu historial de pagos quedará guardado.")) {
+          return;
+        }
+        state.services.forEach(s => {
+          s.status = "pending";
+          s.paidDate = null;
+          s.lastHistoryId = null;
+        });
+        saveState();
+        renderAll();
+      });
+
+      // Exportar / Importar JSON
+      document.getElementById("btnExport").addEventListener("click", () => {
+        const dataStr = JSON.stringify(state, null, 2);
+        const blob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `respaldo_impuestos_hogar_${todayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      const importFileInput = document.getElementById("importFileInput");
+      document.getElementById("btnImport").addEventListener("click", () => {
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (!imported || !Array.isArray(imported.services) || !Array.isArray(imported.history)) {
+              alert("El archivo seleccionado no tiene un formato de respaldo válido.");
+              return;
+            }
+            if (!confirm("Al importar esta copia se reemplazarán los datos actuales en este navegador. ¿Querés continuar?")) {
+              return;
+            }
+            state = {
+              threshold: Number(imported.threshold) > 0 ? Number(imported.threshold) : 10,
+              services: imported.services,
+              history: imported.history
+            };
+            saveState();
+            renderAll();
+            alert("Copia restaurada correctamente.");
+          } catch (err) {
+            alert("No se pudo leer el archivo. Verificá que sea una copia exportada desde esta herramienta.");
+          } finally {
+            importFileInput.value = "";
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Tabs
+      tabCurrent.addEventListener("click", () => {
+        tabCurrent.classList.add("active");
+        tabHistory.classList.remove("active");
+        viewCurrent.classList.remove("hidden");
+        viewHistory.classList.add("hidden");
+      });
+
+      tabHistory.addEventListener("click", () => {
+        tabHistory.classList.add("active");
+        tabCurrent.classList.remove("active");
+        viewHistory.classList.remove("hidden");
+        viewCurrent.classList.add("hidden");
+        renderHistory();
+      });
+
+      // Filtros
+      filterStatus.addEventListener("change", renderServices);
+      filterChannel.addEventListener("change", renderServices);
+      searchInput.addEventListener("input", renderServices);
+      historyFilterService.addEventListener("change", renderHistory);
+      historyFilterAlert.addEventListener("change", renderHistory);
+
+      // Evaluar si un servicio tiene alerta respecto al pago anterior
+      function getServiceComparisonInfo(svc) {
+        if (svc.status === "paid" && svc.lastHistoryId) {
+          const entry = state.history.find(h => h.id === svc.lastHistoryId);
+          if (entry && entry.variationPct !== null && entry.variationPct !== undefined) {
+            return {
+              prevAmount: entry.prevAmount,
+              variationPct: entry.variationPct,
+              isAlert: entry.variationPct >= state.threshold
+            };
+          }
+        }
+        const prev = getPreviousPaymentForService(svc.id);
+        if (prev && svc.amount > 0) {
+          const pct = calcVariation(svc.amount, prev.amount);
+          return {
+            prevAmount: prev.amount,
+            variationPct: pct,
+            isAlert: pct !== null && pct >= state.threshold
+          };
+        }
+        return { prevAmount: prev ? prev.amount : null, variationPct: null, isAlert: false };
+      }
+
+      // Renderizar resumen
+      function renderSummary() {
+        document.getElementById("headerThreshold").textContent = `${state.threshold}%`;
+        document.getElementById("cardThreshold").textContent = `${state.threshold}%`;
+        thresholdInput.value = state.threshold;
+
+        let pendingTotal = 0;
+        let pendingCount = 0;
+        let paidTotal = 0;
+        let paidCount = 0;
+        let alertCount = 0;
+
+        state.services.forEach(svc => {
+          const comp = getServiceComparisonInfo(svc);
+          if (comp.isAlert) alertCount++;
+
+          if (svc.status === "paid") {
+            paidTotal += Number(svc.amount) || 0;
+            paidCount++;
+          } else {
+            pendingTotal += Number(svc.amount) || 0;
+            pendingCount++;
+          }
+        });
+
+        document.getElementById("sumPending").textContent = formatMoney(pendingTotal);
+        document.getElementById("countPending").textContent = `${pendingCount} ${pendingCount === 1 ? "servicio por pagar" : "servicios por pagar"}`;
+        document.getElementById("sumPaid").textContent = formatMoney(paidTotal);
+        document.getElementById("countPaid").textContent = `${paidCount} ${paidCount === 1 ? "servicio abonado" : "servicios abonados"}`;
+        document.getElementById("countAlerts").textContent = alertCount;
+      }
+
+      // Renderizar lista de servicios
+      function renderServices() {
+        const statusVal = filterStatus.value;
+        const channelVal = filterChannel.value;
+        const query = searchInput.value.trim().toLowerCase();
+
+        const sorted = [...state.services].sort((a, b) => {
+          if (a.status !== b.status) return a.status === "pending" ? -1 : 1;
+          return a.dueFrom - b.dueFrom;
+        });
+
+        const filtered = sorted.filter(svc => {
+          const comp = getServiceComparisonInfo(svc);
+          if (statusVal === "pending" && svc.status !== "pending") return false;
+          if (statusVal === "paid" && svc.status !== "paid") return false;
+          if (statusVal === "alert" && !comp.isAlert) return false;
+          if (channelVal !== "all" && svc.channel !== channelVal) return false;
+          if (query) {
+            const inName = svc.name.toLowerCase().includes(query);
+            const inAccount = (svc.account || "").toLowerCase().includes(query);
+            if (!inName && !inAccount) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          serviceListEl.innerHTML = `<div class="empty-state">${
+            state.services.length === 0
+              ? "Todavía no cargaste ningún impuesto o servicio. Completá el formulario de arriba para empezar."
+              : "No hay servicios que coincidan con los filtros seleccionados."
+          }</div>`;
+          return;
+        }
+
+        serviceListEl.innerHTML = filtered.map(svc => {
+          const isPaid = svc.status === "paid";
+          const comp = getServiceComparisonInfo(svc);
+          const dueText = svc.dueFrom === svc.dueTo
+            ? `Vence el día ${svc.dueFrom}`
+            : `Vence del día ${svc.dueFrom} al ${svc.dueTo}`;
+
+          let alertBadge = "";
+          if (comp.isAlert && comp.variationPct !== null) {
+            alertBadge = `<span class="badge badge-alert">Subió +${comp.variationPct.toFixed(1).replace(".", ",")}%</span>`;
+          }
+
+          let prevText = "";
+          if (comp.prevAmount !== null) {
+            const pctStr = comp.variationPct !== null
+              ? ` (${comp.variationPct >= 0 ? "+" : ""}${comp.variationPct.toFixed(1).replace(".", ",")}%)`
+              : "";
+            prevText = `Anterior: ${formatMoney(comp.prevAmount)}${pctStr}`;
+          }
+
+          return `
+            <article class="service-item ${isPaid ? "is-paid" : ""} ${comp.isAlert ? "has-alert" : ""}">
+              <div class="service-main">
+                <div class="service-title-row">
+                  <span class="service-name">${escapeHtml(svc.name)}</span>
+                  <span class="badge badge-channel">${escapeHtml(svc.channel)}</span>
+                  <span class="badge ${isPaid ? "badge-paid" : "badge-pending"}">${isPaid ? "Pagado" : "Pendiente"}</span>
+                  ${alertBadge}
+                </div>
+                <div class="service-meta">
+                  <span>📅 ${dueText}</span>
+                  ${svc.account ? `<span>🆔 Cuenta/Usuario: <strong>${escapeHtml(svc.account)}</strong> <button type="button" class="copy-account" data-copy="${escapeHtml(svc.account)}" title="Copiar número de cuenta o usuario">Copiar</button></span>` : ""}
+                  ${isPaid && svc.paidDate ? `<span>✅ Pagado el ${formatDateAR(svc.paidDate)}</span>` : ""}
+                </div>
+              </div>
+
+              <div class="service-right">
+                <div class="service-amount">
+                  <div class="amount-val">${formatMoney(svc.amount)}</div>
+                  ${prevText ? `<div class="amount-prev">${prevText}</div>` : ""}
+                </div>
+                <div class="service-actions">
+                  ${
+                    isPaid
+                      ? `<button type="button" class="btn-secondary btn-sm" data-action="undo" data-id="${svc.id}">Volver a pendiente</button>`
+                      : `<button type="button" class="btn-success btn-sm" data-action="pay" data-id="${svc.id}">Pagar / Ajustar monto</button>`
+                  }
+                  <button type="button" class="btn-secondary btn-sm" data-action="edit" data-id="${svc.id}">Editar</button>
+                  <button type="button" class="btn-danger-outline btn-sm" data-action="delete" data-id="${svc.id}">Eliminar</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      // Delegación de eventos en lista de servicios
+      serviceListEl.addEventListener("click", (e) => {
+        const copyBtn = e.target.closest("[data-copy]");
+        if (copyBtn) {
+          const text = copyBtn.getAttribute("data-copy");
+          navigator.clipboard?.writeText(text).then(() => {
+            const orig = copyBtn.textContent;
+            copyBtn.textContent = "¡Copiado!";
+            setTimeout(() => (copyBtn.textContent = orig), 1500);
+          });
+          return;
+        }
+
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const action = btn.getAttribute("data-action");
+        const id = btn.getAttribute("data-id");
+
+        if (action === "pay") openPayModal(id);
+        if (action === "undo") undoPaidStatus(id);
+        if (action === "edit") startEditService(id);
+        if (action === "delete") deleteService(id);
+      });
+
+      // Renderizar historial
+      function renderHistory() {
+        // Poblar selector de servicios en historial
+        const currentFilter = historyFilterService.value;
+        const uniqueServices = new Map();
+        state.services.forEach(s => uniqueServices.set(s.id, s.name));
+        state.history.forEach(h => {
+          if (!uniqueServices.has(h.serviceId)) uniqueServices.set(h.serviceId, h.serviceName);
+        });
+
+        historyFilterService.innerHTML = `<option value="all">Todos los servicios</option>` +
+          Array.from(uniqueServices.entries())
+            .map(([id, name]) => `<option value="${id}">${escapeHtml(name)}</option>`)
+            .join("");
+
+        if (Array.from(uniqueServices.keys()).includes(currentFilter)) {
+          historyFilterService.value = currentFilter;
+        }
+
+        const svcFilter = historyFilterService.value;
+        const alertFilter = historyFilterAlert.value;
+
+        const filtered = state.history.filter(h => {
+          if (svcFilter !== "all" && h.serviceId !== svcFilter) return false;
+          if (alertFilter === "alert") {
+            if (h.variationPct === null || h.variationPct === undefined || h.variationPct < state.threshold) {
+              return false;
+            }
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          historyTableBody.innerHTML = `<tr><td colspan="8" class="empty-state">Todavía no hay pagos registrados que coincidan con el filtro.</td></tr>`;
+          return;
+        }
+
+        historyTableBody.innerHTML = filtered.map(h => {
+          const hasVar = h.variationPct !== null && h.variationPct !== undefined;
+          const isAlert = hasVar && h.variationPct >= state.threshold;
+          let varHtml = `<span style="color:var(--text-muted);">1° registro</span>`;
+
+          if (hasVar) {
+            const sign = h.variationPct >= 0 ? "+" : "";
+            const txt = `${sign}${h.variationPct.toFixed(1).replace(".", ",")}%`;
+            if (isAlert) {
+              varHtml = `<span class="badge badge-alert">${txt} (Alerta)</span>`;
+            } else {
+              varHtml = `<span style="font-weight:600; color:${h.variationPct > 0 ? "var(--text)" : "var(--success)"};">${txt}</span>`;
+            }
+          }
+
+          return `
+            <tr>
+              <td>${formatDateAR(h.date)}</td>
+              <td><strong>${escapeHtml(h.serviceName)}</strong></td>
+              <td>${h.account ? escapeHtml(h.account) : "-"}</td>
+              <td><span class="badge badge-channel">${escapeHtml(h.channel)}</span></td>
+              <td>${h.prevAmount !== null && h.prevAmount !== undefined ? formatMoney(h.prevAmount) : "-"}</td>
+              <td><strong>${formatMoney(h.amount)}</strong></td>
+              <td>${varHtml}</td>
+              <td><button type="button" class="btn-danger-outline btn-sm" data-del-history="${h.id}">Borrar</button></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      historyTableBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-del-history]");
+        if (!btn) return;
+        const hid = btn.getAttribute("data-del-history");
+        if (!confirm("¿Eliminar este registro del historial?")) return;
+        state.history = state.history.filter(h => h.id !== hid);
+        saveState();
+        renderAll();
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function renderAll() {
+        renderSummary();
+        renderServices();
+        renderHistory();
+      }
+
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
